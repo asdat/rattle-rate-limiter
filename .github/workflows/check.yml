@@ -1,0 +1,32 @@
+name: Symbolic checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  z3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          rustup toolchain install 1.92.0 --profile minimal
+          python -m pip install z3-solver==4.15.4.0
+      - name: Check contracts, MIR, examples and counterexamples
+        env:
+          RUSTUP_TOOLCHAIN: 1.92.0
+        run: |
+          ./check.sh | tee results.txt
+          diff -u VERIFICATION.txt results.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: symbolic-queries
+          path: |
+            results.txt
+            build/*.smt2
+            build/*.mir
+          retention-days: 7

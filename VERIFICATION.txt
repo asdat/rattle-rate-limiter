@@ -1,0 +1,40 @@
+537824 compiled cases matched the u128 reference
+source_contracts UNSAT
+missing_return_or_overflow UNSAT
+interval_base UNSAT
+exact_transition UNSAT
+admission UNSAT
+throttle UNSAT
+invalid_unchanged UNSAT
+rollback UNSAT
+monotone UNSAT
+capacity UNSAT
+burst UNSAT
+accounting UNSAT
+same_tick UNSAT
+wait_no_charge UNSAT
+delay UNSAT
+ranges UNSAT
+interval_step UNSAT
+window_start UNSAT
+source_equals_mir UNSAT
+retry_total UNSAT
+retry_early UNSAT
+retry_exact UNSAT
+retry_late UNSAT
+team replay passed
+limits replay passed
+Detected missing_return_or_overflow now < last || => [removed]
+Detected missing_return_or_overflow tokens > capacity || => [removed]
+Detected invalid_unchanged cost == 0 || => [removed]
+Detected invalid_unchanged || cost > capacity => [removed]
+Detected admission cost <= tokens => cost < tokens
+Detected accounting capacity - cost, now => capacity, now
+Detected interval_step tokens + (now - last) - cost => tokens + (now - last)
+Detected wait_no_charge now, 2, cost => last, 2, cost
+Detected retry_early cost - (tokens + (now - last)) => cost
+Detected retry_exact cost - (tokens + (now - last)) => 0
+Detected retry_late cost - (tokens + (now - last)) => 1
+Detected missing_return_or_overflow now - last >= capacity - tokens => tokens + (now - last) >= capacity
+Detected same_tick capacity - cost, now => capacity - 1, now
+Detected rollback (tokens, last, 0, 0) => (tokens, now, 0, 0)

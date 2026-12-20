@@ -1,0 +1,12 @@
+writer t=0 cost=7 ALLOW tokens=3 last=0
+writer t=0 cost=5 WAIT 2 retry_at=2 tokens=3 last=0
+critic t=0 cost=10 ALLOW tokens=0 last=0
+writer t=1 cost=5 WAIT 1 retry_at=2 tokens=4 last=1
+writer t=2 cost=5 ALLOW tokens=0 last=2
+writer t=2 cost=1 WAIT 1 retry_at=3 tokens=0 last=2
+writer t=1 cost=1 INVALID tokens=0 last=2
+writer t=4 cost=0 INVALID tokens=0 last=2
+writer t=5 cost=11 INVALID tokens=0 last=2
+writer t=100 cost=9 ALLOW tokens=1 last=100
+writer t=100 cost=2 WAIT 1 retry_at=101 tokens=1 last=100
+critic t=100 cost=10 ALLOW tokens=0 last=100

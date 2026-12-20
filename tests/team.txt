@@ -1,0 +1,13 @@
+# key   tick  cost      capacity 10 per key
+writer    0    7
+writer    0    5        # two ticks short
+critic    0   10        # separate bucket
+writer    1    5        # too early
+writer    2    5        # first eligible tick
+writer    2    1
+writer    1    1        # stale clock
+writer    4    0        # zero weight
+writer    5   11        # cannot fit
+writer  100    9        # idle credit capped at ten
+writer  100    2
+critic  100   10
