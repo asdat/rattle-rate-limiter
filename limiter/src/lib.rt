@@ -1,0 +1,35 @@
+// One token per logical tick. Return (tokens, last, status, retry_ticks).
+// Status 0 rejects invalid input, 1 admits, 2 waits and commits refill only.
+#[total]
+pub fn step(
+    capacity: u64, tokens: u64, last: u64, now: u64, cost: u64,
+) -> (u64, u64, u64, u64)
+    ensures { result.2 ≤ 2 }
+    ensures monotone { last ≤ result.1 }
+    ensures invalid { result.2 ≡ 0 → (result.0 ≡ tokens) × (result.1 ≡ last) × (result.3 ≡ 0) }
+    ensures valid { 0 < result.2 → (tokens ≤ capacity) × (last ≤ now) × (0 < cost) × (cost ≤ capacity) × (result.1 ≡ now) }
+    ensures bounded { tokens ≤ capacity → result.0 ≤ capacity }
+    ensures rollback { now < last → result.2 ≡ 0 }
+    ensures burst { result.2 ≡ 1 → (result.0 + cost ≤ capacity) × (result.3 ≡ 0) }
+    ensures rate { result.2 ≡ 1 → result.0 + cost + last ≤ tokens + now }
+    ensures full { result.2 ≡ 1 → capacity + last ≤ tokens + now → result.0 + cost ≡ capacity }
+    ensures partial { result.2 ≡ 1 → tokens + now < capacity + last → result.0 + cost + last ≡ tokens + now }
+    ensures retry { result.2 ≡ 2 → (0 < result.3) × (result.0 + result.3 ≡ cost) × (result.0 + last ≡ tokens + now) }
+    ensures admit { tokens ≤ capacity → last ≤ now → 0 < cost → cost ≤ capacity → cost + last ≤ tokens + now → result.2 ≡ 1 }
+    ensures wait_time { tokens ≤ capacity → last ≤ now → 0 < cost → cost ≤ capacity → tokens + now < cost + last → result.2 ≡ 2 }
+{
+    let reject = (tokens, last, 0, 0);
+    if tokens > capacity || now < last || cost == 0 || cost > capacity {
+        return reject;
+    }
+    if now - last >= capacity - tokens {
+        return (capacity - cost, now, 1, 0);
+    }
+    if cost <= tokens + (now - last) {
+        return (tokens + (now - last) - cost, now, 1, 0);
+    }
+    if cost > tokens + (now - last) {
+        return (tokens + (now - last), now, 2, cost - (tokens + (now - last)));
+    }
+    reject
+}
